@@ -14,6 +14,18 @@ export const SKILLS = [
     ]
   },
   {
+    "name": "Angular",
+    "aliases": [
+      "angular"
+    ]
+  },
+  {
+    "name": "AngularJS",
+    "aliases": [
+      "angularjs"
+    ]
+  },
+  {
     "name": "React",
     "aliases": [
       "react",
