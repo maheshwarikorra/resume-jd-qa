@@ -17,7 +17,10 @@ npm test
 
 ```bash
 node src/cli.js examples/resume.txt examples/jd.txt
+node src/cli.js examples/resume.txt examples/jd.txt --pretty
 ```
+
+`--pretty` prints the analysis JSON with two-space indentation for easier reading. The default output format is unchanged.
 
 The command prints JSON with `score`, `matched`, `gaps`, `requiredSkillCount`, and `matchedSkillCount`.
 

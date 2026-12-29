@@ -8,5 +8,13 @@ async function cli(args, env = {}) {
   catch (error) { return { code: error.code, stdout: error.stdout || '', stderr: error.stderr || '' }; }
 }
 test('CLI analyses examples', async () => { const r = await cli(['examples/resume.txt','examples/jd.txt']); assert.equal(r.code,0); assert.match(r.stdout,/"score"/); assert.match(r.stdout,/GraphQL/); });
+test('CLI --pretty prints indented JSON and default output is unchanged', async () => {
+  const plain = await cli(['examples/resume.txt','examples/jd.txt']);
+  const pretty = await cli(['examples/resume.txt','examples/jd.txt','--pretty']);
+  assert.equal(plain.code,0); assert.equal(pretty.code,0);
+  assert.match(pretty.stdout,/\n {2}"score":/);
+  assert.deepEqual(JSON.parse(pretty.stdout), JSON.parse(plain.stdout));
+  assert.equal(pretty.stdout, plain.stdout);
+});
 test('CLI exits 2 on missing args', async () => { const r = await cli([]); assert.equal(r.code,2); assert.match(r.stderr,/Usage/); });
 test('CLI exits 1 on oversized input', async () => { const r = await cli(['examples/resume.txt','examples/jd.txt'], { MAX_INPUT_BYTES: '10' }); assert.equal(r.code,1); assert.match(r.stderr,/MAX_INPUT_BYTES/); });
