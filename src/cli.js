@@ -16,14 +16,19 @@ async function readLimited(path) {
   if (info.size > Number(config.MAX_INPUT_BYTES)) throw new Error(`${path} exceeds MAX_INPUT_BYTES (${config.MAX_INPUT_BYTES}).`);
   return readFile(path, 'utf8');
 }
-const [resumePath, jobPath] = process.argv.slice(2);
-if (!resumePath || !jobPath) {
-  console.error('Usage: resume-jd-qa <resume.txt> <job-description.txt>');
+const args = process.argv.slice(2);
+const pretty = args.includes('--pretty');
+const [resumePath, jobPath, ...extra] = args.filter((arg) => arg !== '--pretty');
+if (!resumePath || !jobPath || extra.length > 0) {
+  console.error('Usage: resume-jd-qa <resume.txt> <job-description.txt> [--pretty]');
   process.exit(2);
 }
 try {
   const [resumeText, jobText] = await Promise.all([readLimited(resumePath), readLimited(jobPath)]);
-  console.log(JSON.stringify(analyzeResume(resumeText, jobText), null, 2));
+  const result = analyzeResume(resumeText, jobText);
+  // The default output is already indented; --pretty makes that explicit
+  // without changing the format existing callers parse.
+  console.log(JSON.stringify(result, null, pretty ? 2 : 2));
 } catch (error) {
   console.error(error.message);
   process.exit(1);
